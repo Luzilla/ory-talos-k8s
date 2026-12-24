@@ -7,7 +7,25 @@ See the top-level repo `README.md` for the bundle, usage, and CI details.
 ## Configuration
 
 User-tunable values are in `templates/config.cue` (schema) and `values.cue`
-(defaults). Required: `config` (talos `config.yaml` body) and `jwks`
-(`jwks.json` body).
+(defaults). Required: `config` (talos `config.yaml` body) and `hmac`.
+
+### JWKS (derived tokens)
+
+Set `jwks` to a list of JWKS bodies (plain JSON). The module renders them
+into a Secret and injects them as
+`CREDENTIALS_DERIVED_TOKENS_JWT_SIGNING_KEYS_URLS` (`base64://` literals,
+the only scheme Talos accepts).
+
+The first key signs, all keys verify. To rotate:
+
+1. Put the new JWKS first, keep the old one.
+2. Drop the old one once its tokens have expired.
+
+Each change restarts the pod. Set
+`config.credentials.derived_tokens.jwt.signing_key_id` to pick the signing
+key by `kid` instead of by order.
+
+`signing_keys.urls` in `config` still works (the key lands in the
+ConfigMap), but cannot be combined with `jwks`.
 
 See [docs/bundles](https://github.com/Luzilla/ory-talos-k8s/tree/main/docs/bundles) for an example.

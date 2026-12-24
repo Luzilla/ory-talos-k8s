@@ -103,29 +103,6 @@ spec:
     app.kubernetes.io/name: ory-talos
 ---
 apiVersion: v1
-immutable: true
-kind: Secret
-metadata:
-  labels:
-    app.kubernetes.io/name: ory-talos
-  name: ory-talos-jwks-e2db02a4
-  namespace: ory-talos
-stringData:
-  jwks.json: |-
-    {
-      "keys": [
-        {
-          "kty": "RSA",
-          "kid": "test-key-1",
-          "use": "sig",
-          "alg": "RS256",
-          "n": "0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw",
-          "e": "AQAB"
-        }
-      ]
-    }
----
-apiVersion: v1
 data:
   litestream.yml: |
     logging:
@@ -237,10 +214,6 @@ spec:
               name: config
               readOnly: true
               subPath: config.yaml
-            - mountPath: /etc/talos/jwks.json
-              name: jwks
-              readOnly: true
-              subPath: jwks.json
             - mountPath: /var/lib/talos
               name: data
       initContainers:
@@ -369,9 +342,6 @@ spec:
         - configMap:
             name: ory-talos-config-398b8e4a
           name: config
-        - name: jwks
-          secret:
-            secretName: ory-talos-jwks-e2db02a4
         - configMap:
             name: ory-talos-litestream-config-6ae50560
           name: litestream-config

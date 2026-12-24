@@ -33,9 +33,6 @@ values: {
 			}
 			derived_tokens: {
 				default_ttl: "1h"
-				jwt: signing_keys: urls: [
-					"base64://eyAgImtleXMiOiBbICAgIHsgICAgICAiYWxnIjogIkVkRFNBIiwgICAgICAiY3J2IjogIkVkMjU1MTkiLCAgICAgICJkIjogIjl3VTNfV3p0dmx3TXg0SGlfN2dsSVduY09XNlVIR2I5amxDdDZEZkVGa2MiLCAgICAgICJraWQiOiAiZG9ja2VyLWRldi0wMDEiLCAgICAgICJrdHkiOiAiT0tQIiwgICAgICAidXNlIjogInNpZyIsICAgICAgIngiOiAiNGtTQTdtNU5jYnFDUC1mZk9fNGhQM2tsNHB0NGctLTNRQ21zQmwzb05lVSIgICAgfSAgXX0=",
-				]
 				macaroon: prefix: {
 					current: "mc"
 					retired: []
@@ -58,20 +55,39 @@ values: {
 		"older-hmac-secret-minimum-32-chars-long-a",
 	]
 
-	jwks: """
-		{
-		  "keys": [
-		    {
-		      "kty": "RSA",
-		      "kid": "test-key-1",
-		      "use": "sig",
-		      "alg": "RS256",
-		      "n": "0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw",
-		      "e": "AQAB"
-		    }
-		  ]
-		}
+	// First entry signs, second is a retired key kept for verification.
+	jwks: [
 		"""
+			{
+			  "keys": [
+			    {
+			      "alg": "EdDSA",
+			      "crv": "Ed25519",
+			      "d": "abzjl5CRTugasJ7d8AW2rJoawPgAinScigVvD9QD7Zk",
+			      "kid": "key-b",
+			      "kty": "OKP",
+			      "use": "sig",
+			      "x": "9sB3OkUz9ftHWbVxXlQ7LefZgeWSl5WIx2xNHkL1rBI"
+			    }
+			  ]
+			}
+			""",
+		"""
+			{
+			  "keys": [
+			    {
+			      "alg": "EdDSA",
+			      "crv": "Ed25519",
+			      "d": "9wU3_WztvlwMx4Hi_7glIWncOW6UHGb9jlCt6DfEFkc",
+			      "kid": "docker-dev-001",
+			      "kty": "OKP",
+			      "use": "sig",
+			      "x": "4kSA7m5NcbqCP-ffO_4hP3kl4pt4g--3QCmsBl3oNeU"
+			    }
+			  ]
+			}
+			""",
+	]
 
 	persistence: size: "1Gi"
 }
