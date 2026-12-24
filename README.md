@@ -39,7 +39,7 @@ litestream sidecar variant.
 | Service | `ory-talos-headless` | Required by the StatefulSet. |
 | ConfigMap | `ory-talos-config-<hash>` | `config.yaml`. Hashed name forces a rolling restart on change. |
 | Secret | `ory-talos-hmac-<hash>` | `SECRETS_HMAC_CURRENT` and, when set, `SECRETS_HMAC_RETIRED`. Injected via `envFrom`. |
-| Secret | `ory-talos-jwks-<hash>` | `jwks.json`. Only rendered when `values.jwks` is set (optional; needed for derived tokens). |
+| Secret | `ory-talos-jwks-<hash>` | `CREDENTIALS_DERIVED_TOKENS_JWT_SIGNING_KEYS_URLS`. Only rendered when `values.jwks` is set. Injected via `envFrom`. |
 | PVC | `data-ory-talos-0` | Provisioned by `volumeClaimTemplates`. |
 
 ## Verifying the signature

@@ -8,6 +8,7 @@ import (
 
 #StatefulSet: appsv1.#StatefulSet & {
 	#config: #Config
+
 	// Hashed names of the module's own ConfigMap + Secrets. Set by
 	// #Instance from the rendered objects so a config/hmac/jwks change
 	// forces a rolling restart. `jwks` is only set when config.jwks is.
@@ -103,6 +104,9 @@ import (
 					args: ["serve", "--config", "/etc/talos/config.yaml"]
 					envFrom: [
 						{secretRef: name: #names.hmac},
+						if #names.jwks != _|_ {
+							{secretRef: name: #names.jwks}
+						},
 					]
 					ports: [
 						{name: "http", containerPort: 4420, protocol: "TCP"},
@@ -123,9 +127,6 @@ import (
 					}
 					volumeMounts: [
 						{name: "config", mountPath: "/etc/talos/config.yaml", subPath: "config.yaml", readOnly: true},
-						if cfg.jwks != _|_ {
-							{name: "jwks", mountPath: "/etc/talos/jwks.json", subPath: "jwks.json", readOnly: true}
-						},
 						_dataMount,
 					]
 					resources:       #config.resources
@@ -135,12 +136,6 @@ import (
 					{
 						name: "config"
 						configMap: name: #names.configMap
-					},
-					if cfg.jwks != _|_ {
-						{
-							name: "jwks"
-							secret: secretName: #names.jwks
-						}
 					},
 					if cfg.litestream.valid {
 						ls.#ConfigVolume & {#names: #lsNames}

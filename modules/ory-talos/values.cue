@@ -18,8 +18,8 @@ values: {
 	// config has no sensible default — the user MUST supply issuer/dsn.
 	// Placeholders keep `timoni mod vet` happy when run with no values.
 	// `secrets` is intentionally absent from the config schema; HMAC is
-	// injected as env from a k8s Secret. `jwks` is optional and unset by
-	// default. `hmac` defaults to "" so #Instance rejects an unfilled
+	// injected as env from a k8s Secret. `jwks` is optional and empty
+	// by default. `hmac` defaults to "" so #Instance rejects an unfilled
 	// build with a clear error rather than shipping a known placeholder.
 	// `hmacRetired` is empty by default; add entries during rotation.
 	config: {

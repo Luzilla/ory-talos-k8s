@@ -4,6 +4,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	timoniv1 "timoni.sh/core/v1alpha1"
 	ls "github.com/luzilla/ory-talos-k8s/utils/litestream/litestream"
+	"encoding/json"
 	"strings"
 )
 
@@ -27,8 +28,8 @@ import (
 	moduleVersion!: string
 
 	metadata: timoniv1.#Metadata & {#Version: moduleVersion}
-	metadata: labels:        timoniv1.#Labels
-	metadata: annotations?:  timoniv1.#Annotations
+	metadata: labels:       timoniv1.#Labels
+	metadata: annotations?: timoniv1.#Annotations
 
 	selector: timoniv1.#Selector & {#Name: metadata.name}
 
@@ -56,15 +57,27 @@ import (
 	// rendered when the list is non-empty.
 	hmacRetired: [...strings.MinRunes(32)]
 
-	// Body of jwks.json. Optional — derived tokens aren't wired yet, so
-	// most deployments won't need this. When set, rendered as a Secret and
-	// mounted at /etc/talos/jwks.json.
-	jwks?: string
+	// JWKS bodies (plain JSON) for derived tokens. The first key signs
+	// (unless config sets signing_key_id), all keys verify. To rotate:
+	// put the new JWKS first, drop the old one once its tokens expired.
+	// Rendered into a k8s Secret and injected as
+	// CREDENTIALS_DERIVED_TOKENS_JWT_SIGNING_KEYS_URLS (base64://
+	// literals, comma-separated) — the only scheme Talos accepts.
+	jwks: [...string]
+
+	// Fails the build unless every entry is a JWKS: a non-empty `keys`
+	// list where each key has an allowed `kty`. A missing field falls
+	// back to [] or "", so it conflicts as well.
+	_jwksKty: [for j in jwks {
+		let doc = json.Unmarshal(j)
+		let keys = *doc.keys | []
+		[for k in keys {#JwkKty & (*k.kty | "")}] & [_, ...]
+	}]
 
 	persistence: {
 		size:             *"1Gi" | string
-		storageClassName: *""    | string
-		accessModes:      *["ReadWriteOnce"] | [...string]
+		storageClassName: *"" | string
+		accessModes: *["ReadWriteOnce"] | [...string]
 	}
 
 	resources: timoniv1.#ResourceRequirements & {
@@ -96,7 +109,7 @@ import (
 		privileged:               *false | true
 		capabilities: {
 			drop: *["ALL"] | [...string]
-			add:  *["NET_BIND_SERVICE"] | [...string]
+			add: *["NET_BIND_SERVICE"] | [...string]
 		}
 	}
 
@@ -116,6 +129,9 @@ import (
 	}
 }
 
+// Key types accepted in `jwks`.
+#JwkKty: "OKP" | "EC" | "oct"
+
 // #Instance takes the config values and outputs the Kubernetes objects.
 #Instance: {
 	config: #Config
@@ -128,13 +144,20 @@ import (
 		_hmacRequired: "values.hmac must be set to a >=32 char secret" & ""
 	}
 
-	objects: {
-		cm:      #ConfigMap & {#config:      config}
-		hmacSec: #HmacSecret & {#config:     config}
-		svc:     #Service & {#config:        config}
-		svch:    #ServiceHeadless & {#config: config}
+	// The env var from `jwks` silently overrides signing_keys.urls in
+	// the config file, so refuse to render both.
+	let _configJwksUrls = *config.config.credentials.derived_tokens.jwt.signing_keys.urls | []
+	if len(config.jwks) > 0 && len(_configJwksUrls) > 0 {
+		_jwksConflict: "set either values.jwks or config.credentials.derived_tokens.jwt.signing_keys.urls, not both" & ""
+	}
 
-		if config.jwks != _|_ {
+	objects: {
+		cm: #ConfigMap & {#config: config}
+		hmacSec: #HmacSecret & {#config: config}
+		svc: #Service & {#config: config}
+		svch: #ServiceHeadless & {#config: config}
+
+		if len(config.jwks) > 0 {
 			jwksSec: #JwksSecret & {#config: config}
 		}
 
@@ -157,7 +180,7 @@ import (
 			#names: {
 				configMap: objects.cm.metadata.name
 				hmac:      objects.hmacSec.metadata.name
-				if config.jwks != _|_ {
+				if len(config.jwks) > 0 {
 					jwks: objects.jwksSec.metadata.name
 				}
 			}
