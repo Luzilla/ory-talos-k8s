@@ -1,7 +1,13 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
 reviews:
-  path_filters:
-    - "!utils/litestream/cue.mod/pkg/**"
-    - "!modules/ory-talos/cue.mod/pkg/**"
-    - "!modules/ory-talos/cue.mod/gen/**"
-    - "!dist/**"
-    - "!tests/golden/**"
+  profile: chill
+  review_status: false
+  high_level_summary: false
+  auto_review:
+    enabled: false
+    drafts: false
+    labels:
+      - "coderabbit:review-ready"
+chat:
+  auto_reply: true
