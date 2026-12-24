@@ -3,10 +3,10 @@ data:
   config.yaml: |
     serve:
       http:
-        host: 0.0.0.0
-        port: 4420
         request_log:
           exclude_health_endpoints: true
+        host: 0.0.0.0
+        port: 4420
         cors:
           enabled: true
           allowed_origins:
@@ -26,6 +26,7 @@ data:
           max_age: 86400
           debug: false
     credentials:
+      issuer: https://api.talos.local
       api_keys:
         default_ttl: 720h
         max_ttl: 8760h
@@ -42,7 +43,6 @@ data:
           prefix:
             current: mc
             retired: []
-      issuer: https://api.talos.local
     db:
       dsn: sqlite3:///var/lib/talos/talos.db?_journal_mode=WAL
     log:
@@ -53,7 +53,7 @@ kind: ConfigMap
 metadata:
   labels:
     app.kubernetes.io/name: ory-talos
-  name: ory-talos-config-dee98136
+  name: ory-talos-config-398b8e4a
   namespace: ory-talos
 ---
 apiVersion: v1
@@ -367,7 +367,7 @@ spec:
         runAsUser: 65532
       volumes:
         - configMap:
-            name: ory-talos-config-dee98136
+            name: ory-talos-config-398b8e4a
           name: config
         - name: jwks
           secret:
