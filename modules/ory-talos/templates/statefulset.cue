@@ -145,8 +145,13 @@ import (
 		}
 		volumeClaimTemplates: [{
 			metadata: {
-				name:   "data"
-				labels: #config.metadata.labels
+				name: "data"
+				if #config.persistence.labels != _|_ {
+					labels: #config.persistence.labels
+				}
+				if #config.persistence.labels == _|_ {
+					labels: #config.selector.labels
+				}
 			}
 			spec: corev1.#PersistentVolumeClaimSpec & {
 				accessModes: #config.persistence.accessModes

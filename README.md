@@ -10,7 +10,7 @@ clone required.
 
 ```bash
 timoni apply ory-talos oci://ghcr.io/luzilla/modules/ory-talos \
-  -v 0.2.0 -n ory-talos \
+  -v 0.3.1 -n ory-talos \
   --values ./values.cue
 ```
 
@@ -47,7 +47,7 @@ litestream sidecar variant.
 Releases are signed with cosign keyless via GitHub Actions OIDC.
 
 ```bash
-cosign verify ghcr.io/luzilla/modules/ory-talos:0.2.0 \
+cosign verify ghcr.io/luzilla/modules/ory-talos:0.3.1 \
   --certificate-identity-regexp '^https://github.com/luzilla/ory-talos-k8s/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

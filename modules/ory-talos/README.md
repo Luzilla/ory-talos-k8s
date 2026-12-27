@@ -29,3 +29,20 @@ key by `kid` instead of by order.
 ConfigMap), but cannot be combined with `jwks`.
 
 See [docs/bundles](https://github.com/Luzilla/ory-talos-k8s/tree/main/docs/bundles) for an example.
+
+### Volume claim labels
+
+> [!IMPORTANT]
+> Upgrading from 0.3.0 or older.
+
+Kubernetes does not allow changes to a StatefulSet's volume claim template.
+Its labels default to the selector labels, which do not change between
+module versions.
+
+A StatefulSet created by module 0.3.0 or older has the module version in
+these labels. To upgrade it in place, set `persistence.labels` to what is
+live:
+
+```sh
+kubectl get sts ory-talos -o jsonpath='{.spec.volumeClaimTemplates[0].metadata.labels}'
+```
