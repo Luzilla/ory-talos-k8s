@@ -78,6 +78,13 @@ import (
 		size:             *"1Gi" | string
 		storageClassName: *"" | string
 		accessModes: *["ReadWriteOnce"] | [...string]
+
+		// Labels of the volume claim template. Kubernetes forbids
+		// changing them after the StatefulSet is created, so they must
+		// not follow the module version. Defaults to the selector
+		// labels. Set this to the labels of a live StatefulSet to keep
+		// upgrading it in place.
+		labels?: {[string]: string}
 	}
 
 	resources: timoniv1.#ResourceRequirements & {

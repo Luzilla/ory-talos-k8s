@@ -348,9 +348,7 @@ spec:
   volumeClaimTemplates:
     - metadata:
         labels:
-          app.kubernetes.io/managed-by: timoni
           app.kubernetes.io/name: ory-talos
-          app.kubernetes.io/version: 0.0.0-devel
         name: data
       spec:
         accessModes:
